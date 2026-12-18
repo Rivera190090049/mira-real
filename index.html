@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Mira Real</title>
+<meta name="theme-color" content="#3a0d12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:wght@500;700&display=swap">
+<style>
+:root{--bg:#3a0d12;--ink:#fff3e6;--acc:#ff4d3d;--sup:#ffd166;--ok:#5be37d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1{font:400 clamp(40px,12vw,64px)/1 "Black Ops One",Impact,sans-serif;margin:0;letter-spacing:.02em}
+.scr{position:fixed;inset:0;display:none}
+.scr.on{display:block}
+#menu,#over{background:var(--bg);overflow-y:auto;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:440px;margin:0 auto;display:grid;gap:18px}
+.tag{color:var(--sup);font-weight:700;margin:6px 0 0}
+.card{background:#ffffff12;border-radius:16px;padding:16px;display:grid;gap:12px}
+label{font-weight:700;font-size:14px}
+input{font:700 18px Barlow,sans-serif;width:100%;padding:12px 14px;border-radius:12px;border:2px solid #ffffff30;background:#00000040;color:var(--ink)}
+input:focus{outline:none;border-color:var(--sup)}
+#code{text-transform:uppercase;letter-spacing:.3em;text-align:center}
+button{font:700 17px Barlow,sans-serif;min-height:50px;border-radius:12px;border:0;padding:0 18px;background:var(--acc);color:#fff;cursor:pointer}
+button.sec{background:#ffffff20}
+button:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+button:disabled{opacity:.5}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.dmg{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px}
+.dmg b{color:var(--sup)}
+#status{min-height:24px;color:var(--sup);font-weight:700;text-align:center}
+#roomCode{font:400 44px "Black Ops One",sans-serif;text-align:center;letter-spacing:.15em;color:var(--sup)}
+small{opacity:.75;font-size:13px}
+
+/* jogo */
+#game{background:#000}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px;pointer-events:none}
+.hp{background:#000a;border-radius:10px;padding:6px 10px}
+.hp div:first-child{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.bar{height:10px;border-radius:5px;background:#ffffff25;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:100%;background:var(--ok);transition:width .25s}
+#oppBar i{background:var(--acc)}
+#cross{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none}
+#cross svg{width:100%;height:100%;stroke:#fff;filter:drop-shadow(0 0 2px #000)}
+#cross.lock svg{stroke:var(--acc)}
+#aimLbl{position:absolute;left:50%;top:calc(50% + 40px);transform:translateX(-50%);font-weight:700;font-size:14px;background:#000a;border-radius:8px;padding:2px 8px;display:none}
+#pop{position:absolute;left:50%;top:calc(50% - 90px);transform:translateX(-50%);font:400 30px "Black Ops One",sans-serif;color:var(--sup);text-shadow:0 2px 4px #000;opacity:0;pointer-events:none;white-space:nowrap}
+#pop.go{animation:pop .8s ease-out}
+@keyframes pop{0%{opacity:1;transform:translate(-50%,10px) scale(1.3)}100%{opacity:0;transform:translate(-50%,-30px) scale(1)}}
+#flash{position:absolute;inset:0;background:radial-gradient(transparent 30%,#ff0000aa);opacity:0;pointer-events:none}
+#flash.go{animation:fl .5s ease-out}
+#muzzle{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#muzzle.go{animation:mz .12s}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+@keyframes mz{0%{opacity:.35}100%{opacity:0}}
+#ctrl{position:absolute;left:0;right:0;bottom:0;padding:0 16px calc(18px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+#fire{width:110px;height:110px;border-radius:50%;font:400 20px "Black Ops One",sans-serif;background:var(--acc);box-shadow:0 0 0 6px #ffffff30;touch-action:none}
+#fire:active{transform:scale(.94)}
+#left{display:grid;gap:8px;justify-items:start}
+#ammo{font:400 28px "Black Ops One",sans-serif;background:#000a;border-radius:10px;padding:4px 12px}
+#reload{min-height:48px;background:#000a;border:2px solid #ffffff50}
+#quit{position:absolute;right:12px;top:calc(76px + env(safe-area-inset-top));min-height:36px;font-size:14px;background:#000a;padding:0 12px}
+#msg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:400 clamp(28px,9vw,54px)/1.1 "Black Ops One",sans-serif;text-align:center;text-shadow:0 3px 8px #000;pointer-events:none;width:90%}
+#loading{position:absolute;left:0;right:0;bottom:150px;text-align:center;font-weight:700;color:var(--sup);text-shadow:0 1px 3px #000}
+#overTitle{color:var(--sup)}
+@media (prefers-reduced-motion:reduce){#pop.go,#flash.go,#muzzle.go{animation-duration:.01s}}
+</style>
+</head>
+<body>
+
+<section id="menu" class="scr on">
+  <div class="wrap">
+    <div>
+      <h1>Mira Real</h1>
+      <p class="tag">Tiro de pistola com a câmera do celular. Dois jogadores, cada um no seu aparelho.</p>
+    </div>
+
+    <div class="card">
+      <label for="name">Seu nome</label>
+      <input id="name" maxlength="14" placeholder="Jogador" autocomplete="off">
+    </div>
+
+    <div class="card">
+      <button id="btnHost">Criar sala</button>
+      <div id="hostBox" hidden>
+        <small>Passe este código para o outro jogador:</small>
+        <div id="roomCode">----</div>
+      </div>
+      <div class="row">
+        <input id="code" maxlength="4" placeholder="CÓDIGO" autocomplete="off" inputmode="text">
+        <button id="btnJoin" class="sec">Entrar</button>
+      </div>
+      <div id="status"></div>
+    </div>
+
+    <button id="btnSolo" class="sec">Treinar sozinho</button>
+
+    <div class="card">
+      <b>Regras</b>
+      <div class="dmg">
+        <span>Vida de cada jogador</span><b>500</b>
+        <span>Tiro na cabeça</span><b>70</b>
+        <span>Tiro no peito</span><b>45</b>
+        <span>Braços ou pernas</span><b>20</b>
+        <span>Pistola</span><b>12 balas</b>
+      </div>
+      <small>Aponte a mira do meio da tela para o adversário e toque em ATIRAR. O tiro só conta se a câmera enxergar a pessoa. Jogue em lugar aberto e seguro, sem correr.</small>
+    </div>
+  </div>
+</section>
+
+<section id="game" class="scr">
+  <video id="cam" playsinline muted autoplay></video>
+  <canvas id="fx"></canvas>
+  <div id="muzzle"></div>
+  <div id="flash"></div>
+  <div id="hud">
+    <div class="hp" id="meBar"><div><span id="meName">Você</span><span id="meHp">500</span></div><div class="bar"><i></i></div></div>
+    <div class="hp" id="oppBar"><div><span id="oppName">Adversário</span><span id="oppHp">500</span></div><div class="bar"><i></i></div></div>
+  </div>
+  <button id="quit">Sair</button>
+  <div id="cross"><svg viewBox="0 0 64 64" fill="none" stroke-width="3"><circle cx="32" cy="32" r="14"/><path d="M32 2v16M32 46v16M2 32h16M46 32h16"/><circle cx="32" cy="32" r="1.5" fill="currentColor"/></svg></div>
+  <div id="aimLbl"></div>
+  <div id="pop"></div>
+  <div id="msg"></div>
+  <div id="loading"></div>
+  <div id="ctrl">
+    <div id="left"><div id="ammo">12/12</div><button id="reload">Recarregar</button></div>
+    <button id="fire">ATIRAR</button>
+  </div>
+</section>
+
+<section id="over" class="scr">
+  <div class="wrap" style="padding-top:12vh;text-align:center">
+    <h1 id="overTitle">Vitória</h1>
+    <p id="overText"></p>
+    <button id="btnAgain">Jogar de novo</button>
+    <button id="btnMenu" class="sec">Voltar ao menu</button>
+  </div>
+</section>
+
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script type="module">
+{
+const MAX_HP = 500, MAG = 12, FIRE_GAP = 320, RELOAD_MS = 1600;
+const DAMAGE = { head: 70, chest: 45, limb: 20 };
+const LABEL = { head: "CABEÇA", chest: "PEITO", limb: "BRAÇO/PERNA" };
+const PREFIX = "mirareal-v1-";
+const $ = id => document.getElementById(id);
+
+const S = {
+  mode: null, peer: null, conn: null, myName: "Você", oppName: "Adversário",
+  me: MAX_HP, opp: MAX_HP, ammo: MAG, reloading: false, lastShot: 0,
+  live: false, poses: [], landmarker: null, stream: null, wantRematch: false, oppRematch: false
+};
+
+try { $("name").value = localStorage.getItem("mr-name") || ""; } catch {}
+
+function show(id) { document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === id)); }
+function status(t) { $("status").textContent = t; }
+
+/* ---------- áudio ---------- */
+let ac = null;
+function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch {} } return ac; }
+function bang(vol = 0.6, dur = 0.18) {
+  const a = audio(); if (!a) return;
+  const n = a.sampleRate * dur, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+  const s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter();
+  f.type = "lowpass"; f.frequency.value = 2200; g.gain.value = vol;
+  s.buffer = b; s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+}
+function beep(freq, dur = 0.08, vol = 0.25) {
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain();
+  o.frequency.value = freq; g.gain.setValueAtTime(vol, a.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + dur);
+  o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + dur);
+}
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
+
+/* ---------- rede (PeerJS, ligação direta entre os celulares) ---------- */
+function makeCode() { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 4; i++) s += c[Math.floor(Math.random() * c.length)]; return s; }
+function saveName() { S.myName = ($("name").value.trim() || "Jogador").slice(0, 14); try { localStorage.setItem("mr-name", S.myName); } catch {} }
+function noPeerJs() { if (window.Peer) return false; status("Não consegui carregar a conexão. Confira a internet e recarregue."); return true; }
+
+function host() {
+  if (noPeerJs()) return; saveName(); cleanupPeer(); audio();
+  startCamera().catch(() => {});
+  const code = makeCode();
+  $("hostBox").hidden = false; $("roomCode").textContent = code; status("Criando sala…");
+  S.peer = new Peer(PREFIX + code);
+  S.peer.on("open", () => status("Esperando o outro jogador entrar…"));
+  S.peer.on("connection", c => { if (S.conn) { c.close(); return; } wire(c); });
+  S.peer.on("error", e => status(e.type === "unavailable-id" ? "Código em uso, toque de novo em Criar sala." : "Erro de conexão: " + e.type));
+}
+function join() {
+  if (noPeerJs()) return;
+  const code = $("code").value.trim().toUpperCase();
+  if (code.length !== 4) { status("Digite o código de 4 letras."); return; }
+  saveName(); cleanupPeer(); audio(); status("Conectando…");
+  startCamera().catch(() => {});
+  S.peer = new Peer();
+  S.peer.on("open", () => wire(S.peer.connect(PREFIX + code, { reliable: true })));
+  S.peer.on("error", e => status(e.type === "peer-unavailable" ? "Sala não encontrada. Confira o código." : "Erro de conexão: " + e.type));
+}
+function wire(c) {
+  S.conn = c;
+  c.on("open", () => { send({ t: "hello", name: S.myName }); status("Conectado!"); startMatch("duel"); });
+  c.on("data", onData);
+  c.on("close", () => { if (S.mode === "duel") { setMsg("Adversário saiu"); S.live = false; } S.conn = null; });
+}
+function send(m) { if (S.conn && S.conn.open) S.conn.send(m); }
+function cleanupPeer() { try { S.conn && S.conn.close(); } catch {} try { S.peer && S.peer.destroy(); } catch {} S.conn = null; S.peer = null; }
+
+function onData(m) {
+  if (!m || typeof m !== "object") return;
+  if (m.t === "hello") { S.oppName = String(m.name || "Adversário").slice(0, 14); $("oppName").textContent = S.oppName; }
+  else if (m.t === "hit" && S.live && DAMAGE[m.part]) takeHit(m.part);
+  else if (m.t === "hp") { S.opp = Math.max(0, Math.min(MAX_HP, +m.hp || 0)); drawHp(); }
+  else if (m.t === "shot") bang(0.15, 0.12);
+  else if (m.t === "dead") { S.opp = 0; drawHp(); end(true); }
+  else if (m.t === "rematch") { S.oppRematch = true; if (S.wantRematch) restart(); else $("overText").textContent = S.oppName + " quer jogar de novo!"; }
+}
+
+/* ---------- câmera e detecção do corpo ---------- */
+let camP = null;
+function startCamera() { return camP || (camP = openCamera().catch(e => { camP = null; throw e; })); }
+async function openCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error("Este navegador não libera a câmera. Abra o jogo por um link https.");
+  S.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+  const v = $("cam"); v.srcObject = S.stream; await v.play();
+}
+async function loadModel() {
+  if (S.landmarker) return;
+  $("loading").textContent = "Carregando detector de corpo…";
+  const { PoseLandmarker, FilesetResolver } = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
+  const files = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  const opts = d => ({
+    baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate: d },
+    runningMode: "VIDEO", numPoses: 2, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5
+  });
+  try { S.landmarker = await PoseLandmarker.createFromOptions(files, opts("GPU")); }
+  catch { S.landmarker = await PoseLandmarker.createFromOptions(files, opts("CPU")); }
+  $("loading").textContent = "";
+}
+
+let lastDetect = 0, lastVT = -1;
+function loop() {
+  requestAnimationFrame(loop);
+  const v = $("cam");
+  if (!S.landmarker || v.readyState < 2) return;
+  const now = performance.now();
+  if (v.currentTime !== lastVT && now - lastDetect > 55) {
+    lastVT = v.currentTime; lastDetect = now;
+    try { S.poses = S.landmarker.detectForVideo(v, now).landmarks || []; } catch { S.poses = []; }
+  }
+  drawAim();
+}
+
+/* Converte o centro da tela para coordenadas do vídeo (object-fit: cover) */
+function aimPoint() {
+  const v = $("cam"), vw = v.videoWidth, vh = v.videoHeight;
+  return { x: vw / 2, y: vh / 2, vw, vh };
+}
+const d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function segDist(p, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
+  let t = L ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / L : 0; t = Math.max(0, Math.min(1, t));
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
+function inPoly(p, pts) {
+  let ins = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const a = pts[i], b = pts[j];
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) ins = !ins;
+  }
+  return ins;
+}
+/* Diz em que parte do corpo a mira está: head, chest, limb ou null */
+function partAt(pose, P, vw, vh) {
+  const L = pose.map(l => ({ x: l.x * vw, y: l.y * vh, v: l.visibility ?? 1 }));
+  const ok = i => L[i] && L[i].v > 0.35;
+  if (!ok(11) && !ok(12) && !ok(0)) return null;
+  const sh = ok(11) && ok(12) ? d2(L[11], L[12]) : (ok(7) && ok(8) ? d2(L[7], L[8]) * 2.2 : vw * 0.1);
+  const s = Math.max(sh, 8);
+  // cabeça: círculo em volta do nariz/orelhas
+  const ears = ok(7) && ok(8) ? { x: (L[7].x + L[8].x) / 2, y: (L[7].y + L[8].y) / 2 } : null;
+  const hc = ears && ok(0) ? { x: (ears.x + L[0].x) / 2, y: (ears.y + L[0].y) / 2 - s * 0.05 } : (ok(0) ? L[0] : ears);
+  const hr = Math.max(ears ? d2(L[7], L[8]) * 0.8 : 0, s * 0.38);
+  if (hc && d2(P, hc) <= hr) return { part: "head", L, s, hc, hr };
+  // peito/tronco: polígono ombros-quadril (quadril estimado se fora da câmera)
+  if (ok(11) && ok(12)) {
+    const down = s * 1.3;
+    const h23 = ok(23) ? L[23] : { x: L[11].x, y: L[11].y + down };
+    const h24 = ok(24) ? L[24] : { x: L[12].x, y: L[12].y + down };
+    const pad = s * 0.08;
+    const poly = [
+      { x: L[11].x + Math.sign(L[11].x - L[12].x) * pad, y: L[11].y - pad },
+      { x: L[12].x + Math.sign(L[12].x - L[11].x) * pad, y: L[12].y - pad },
+      h24, h23
+    ];
+    // pescoço entre cabeça e ombros também conta como peito
+    const neck = hc ? segDist(P, hc, { x: (L[11].x + L[12].x) / 2, y: (L[11].y + L[12].y) / 2 }) <= s * 0.16 : false;
+    if (inPoly(P, poly) || neck) return { part: "chest", L, s, poly };
+  }
+  // braços e pernas: segmentos com espessura
+  const limbs = [[11, 13, .17], [13, 15, .15], [12, 14, .17], [14, 16, .15], [15, 19, .13], [16, 20, .13],
+                 [23, 25, .22], [25, 27, .19], [24, 26, .22], [26, 28, .19], [27, 31, .14], [28, 32, .14]];
+  for (const [a, b, w] of limbs) if (ok(a) && ok(b) && segDist(P, L[a], L[b]) <= s * w) return { part: "limb", L, s, seg: [a, b] };
+  return null;
+}
+function target() {
+  const { x, y, vw, vh } = aimPoint();
+  if (!vw) return null;
+  const P = { x, y };
+  for (const pose of S.poses) { const r = partAt(pose, P, vw, vh); if (r) return r; }
+  return null;
+}
+
+/* desenha um contorno leve na pessoa enquadrada */
+const fx = $("fx"), ctx = fx.getContext("2d");
+function drawAim() {
+  const r = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1;
+  if (fx.width !== r * dpr || fx.height !== h * dpr) { fx.width = r * dpr; fx.height = h * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r, h);
+  const v = $("cam"), vw = v.videoWidth, vh = v.videoHeight; if (!vw) return;
+  const k = Math.max(r / vw, h / vh), ox = (r - vw * k) / 2, oy = (h - vh * k) / 2;
+  const sx = l => ({ x: l.x * vw * k + ox, y: l.y * vh * k + oy });
+  ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineCap = "round";
+  const bones = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
+  for (const p of S.poses) {
+    ctx.beginPath();
+    for (const [a, b] of bones) { if ((p[a].visibility ?? 1) < .35 || (p[b].visibility ?? 1) < .35) continue; const A = sx(p[a]), B = sx(p[b]); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); }
+    ctx.stroke();
+  }
+  const t = target();
+  $("cross").classList.toggle("lock", !!t);
+  const lbl = $("aimLbl");
+  if (t) { lbl.style.display = "block"; lbl.textContent = LABEL[t.part] + " · " + DAMAGE[t.part]; }
+  else lbl.style.display = "none";
+}
+
+/* ---------- regras do jogo ---------- */
+function drawHp() {
+  $("meHp").textContent = S.me; $("oppHp").textContent = S.opp;
+  $("meBar").querySelector("i").style.width = (S.me / MAX_HP * 100) + "%";
+  $("oppBar").querySelector("i").style.width = (S.opp / MAX_HP * 100) + "%";
+  $("ammo").textContent = S.reloading ? "…" : S.ammo + "/" + MAG;
+}
+function setMsg(t) { $("msg").textContent = t; }
+function anim(id, txt) { const e = $(id); if (txt != null) e.textContent = txt; e.classList.remove("go"); void e.offsetWidth; e.classList.add("go"); }
+
+function fire() {
+  if (!S.live) return;
+  const now = performance.now();
+  if (S.reloading || now - S.lastShot < FIRE_GAP) return;
+  if (S.ammo <= 0) { beep(180, .06); reload(); return; }
+  S.lastShot = now; S.ammo--; drawHp();
+  bang(); buzz(25); anim("muzzle"); send({ t: "shot" });
+  const t = target();
+  if (t) {
+    const dmg = DAMAGE[t.part];
+    anim("pop", "-" + dmg + " " + LABEL[t.part]);
+    setTimeout(() => beep(t.part === "head" ? 1400 : 900, .07), 60);
+    if (S.mode === "duel") send({ t: "hit", part: t.part });
+    else { S.opp = Math.max(0, S.opp - dmg); drawHp(); if (S.opp === 0) end(true); }
+  }
+  if (S.ammo === 0) reload();
+}
+function reload() {
+  if (S.reloading || S.ammo === MAG || !S.live) return;
+  S.reloading = true; drawHp(); beep(400, .05);
+  setTimeout(() => { S.reloading = false; S.ammo = MAG; drawHp(); beep(700, .05); }, RELOAD_MS);
+}
+function takeHit(part) {
+  S.me = Math.max(0, S.me - DAMAGE[part]); drawHp();
+  anim("flash"); buzz(part === "head" ? [120, 60, 120] : 150); beep(140, .15, .35);
+  send({ t: "hp", hp: S.me });
+  if (S.me === 0) { send({ t: "dead" }); end(false); }
+}
+
+async function startMatch(mode) {
+  S.mode = mode;
+  $("meName").textContent = S.myName;
+  $("oppName").textContent = mode === "solo" ? "Alvo" : S.oppName;
+  show("game");
+  try { await startCamera(); }
+  catch (e) { show("menu"); status(e.message && e.message.includes("https") ? e.message : "Preciso da câmera para jogar. Libere o acesso e tente de novo."); return; }
+  try { await loadModel(); } catch { $("loading").textContent = "Não consegui carregar o detector. Confira a internet."; return; }
+  try { await navigator.wakeLock?.request("screen"); } catch {}
+  restart();
+}
+function restart() {
+  S.me = MAX_HP; S.opp = MAX_HP; S.ammo = MAG; S.reloading = false; S.wantRematch = false; S.oppRematch = false;
+  drawHp(); show("game");
+  let n = 3; S.live = false; setMsg(n);
+  const iv = setInterval(() => {
+    n--;
+    if (n > 0) { setMsg(n); beep(600, .08); }
+    else { clearInterval(iv); setMsg("Valendo!"); beep(1000, .15); S.live = true; setTimeout(() => S.live && setMsg(""), 800); }
+  }, 1000);
+}
+function end(won) {
+  if (!S.live && $("over").classList.contains("on")) return;
+  S.live = false; setMsg("");
+  $("overTitle").textContent = won ? "Vitória" : "Derrota";
+  $("overText").textContent = S.mode === "solo" ? "Alvo zerado. Bom treino!" : (won ? "Você derrubou " + S.oppName + "." : S.oppName + " te derrubou.");
+  $("btnAgain").disabled = false; $("btnAgain").textContent = "Jogar de novo";
+  show("over"); buzz(won ? [80, 40, 80] : 400);
+}
+function again() {
+  if (S.mode === "solo") { restart(); return; }
+  if (!S.conn) { $("overText").textContent = "O adversário desconectou."; return; }
+  S.wantRematch = true; send({ t: "rematch" });
+  if (S.oppRematch) restart();
+  else { $("btnAgain").disabled = true; $("btnAgain").textContent = "Esperando " + S.oppName + "…"; }
+}
+function quit() {
+  S.live = false; cleanupPeer(); S.mode = null; setMsg("");
+  $("hostBox").hidden = true; status(""); show("menu");
+}
+
+/* ---------- eventos ---------- */
+$("btnHost").addEventListener("click", host);
+$("btnJoin").addEventListener("click", join);
+$("code").addEventListener("keydown", e => { if (e.key === "Enter") join(); });
+$("btnSolo").addEventListener("click", () => { saveName(); audio(); cleanupPeer(); startMatch("solo"); });
+$("fire").addEventListener("pointerdown", e => { e.preventDefault(); fire(); });
+$("reload").addEventListener("click", reload);
+$("quit").addEventListener("click", quit);
+$("btnAgain").addEventListener("click", again);
+$("btnMenu").addEventListener("click", quit);
+document.addEventListener("keydown", e => { if (e.code === "Space" && $("game").classList.contains("on")) { e.preventDefault(); fire(); } if (e.key === "r" || e.key === "R") reload(); });
+document.addEventListener("contextmenu", e => e.preventDefault());
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
